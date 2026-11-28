@@ -51,6 +51,7 @@ def check_override(config, key, order):
 
 # Which rendered fields consume each requested piece of work-order data.
 FIELD_USES = {
+    'coordinateX': {'LV':['coordinateX']}, 'coordinateY': {'LV':['coordinateY']},
     'date': {'01':['dateText','shortDate'],'inspection':['dateText'],'22':['dateText'],
              '03':['dateText','weekday'],'02':['dateText','weekday'],'LV':['dateText']},
     'contractor': {c:['contractor'] for c in ['01','22','03','02','26','24','16','05','10','06-transformer','06-rmu','08','09','07','LV']},

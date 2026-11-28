@@ -19,7 +19,7 @@ from app.schema import new_order, missing, selected_forms, lv_checks
 
 def complete_order():
     o=new_order();o.update(uid=uuid.uuid4().hex,id='264000001',date='2026-10-21',description='تركيب عداد',
-      site='المروج',feeder='000609',permit='1216',mainBreaker='400',voltage='400',date190='2026-10-20',
+      coordinateX='123.45',coordinateY='18.25',site='المروج',feeder='000609',permit='1216',mainBreaker='400',voltage='400',date190='2026-10-20',
       date200='2026-10-22',operator='عبدالعزيز مفرح',operatorId='109789',
       meters=[{'serial':'ECC2520842109034','breaker':'70','subscription':'4222_0002_00_717649'}])
     return o

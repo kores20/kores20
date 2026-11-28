@@ -87,7 +87,7 @@ def new_order(settings=None):
     d.pop('signing',None)
     patterns=d.pop('assessmentPatterns',PATTERNS)
     d.update({'id':'','workCode':'801','consultantCode':'912','date':'','site':'','feeder':'',
-      'description':'','permit':'','mainBreaker':'','voltage':'','operator':'','operatorId':'',
+      'coordinateX':'','coordinateY':'','description':'','permit':'','mainBreaker':'','voltage':'','operator':'','operatorId':'',
       'mode':'bundle','works':['meter'],'meters':[],'customFields':{},'skipped':[], 'assessments':deepcopy(patterns),'checkOverrides':{},
       'inspectionNotes':{'1':'عامل مشارك'},'excavationLength':'','mvSize':'','mvLength':'','lvSize':'','lvLength':'',
       'transformerKva':'','rmuCells':'','voltageKv':'','terminationNotes':'','equipmentNumber':''})
@@ -128,6 +128,9 @@ def missing(o, settings=None):
         fields=form_config(settings,'25').get('fields',{})
         if not meters or any(not m.get('voltage') and fields.get(f'meters.{i%10}.voltage',{}).get('mode','auto')=='auto' for i,m in enumerate(meters)):
             add('voltage','جهد المنخفض لهذا الأمر (فولت)','voltage','العدادات')
+    if 'LV' in forms:
+        add('coordinateX','إحداثيات الموقع X','text','إحداثيات LV')
+        add('coordinateY','إحداثيات الموقع Y','text','إحداثيات LV')
     if '05' in forms:
         for k,l in [('excavationLength','طول الحفر بالمتر'),('mvSize','مقاس كابل المتوسط (أو اتركه فارغًا)'),('mvLength','طول كابل المتوسط بالمتر'),('lvSize','مقاس كابل المنخفض (أو اتركه فارغًا)'),('lvLength','طول كابل المنخفض بالمتر')]:add(k,l,'text','الحفر والتمديد')
     for flag,key,label in [('transformer','transformerKva','سعة المحول kVA'),('rmu','rmuCells','عدد خلايا الوحدة الحلقية'),('termination','terminationNotes','مقاسات النهايات وعدد كل منها')]:

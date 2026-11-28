@@ -7,6 +7,7 @@ import re
 
 ACTIVE = ContextVar('form_overlay', default=None)
 LABELS = {
+    'coordinateX':'إحداثيات الموقع X', 'coordinateY':'إحداثيات الموقع Y',
     'region':'المنطقة', 'division':'الدائرة', 'contractor':'اسم المقاول', 'city':'المدينة',
     'id':'رقم أمر العمل', 'feeder':'المغذي / المحطة', 'location':'الموقع', 'dateText':'تاريخ التنفيذ',
     'shortDate':'اليوم والشهر', 'timeText':'الوقت', 'time':'الوقت', 'weekday':'اليوم',

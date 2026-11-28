@@ -182,6 +182,8 @@ def extras(p,code,o,v):
         for k,b in [('division',[198,92,284,103]),('region',[410,90,491,102]),('contractor',[174,103,299,115]),('id',[368,103,491,115]),('equipmentNumber',[400,365,495,377]),('inspector',[352,588,521,602])]:f(k,b)
         put(p,o.get('terminationNotes',''),[83,560,555,578],key='terminationNotes')
     elif code=='LV':
+        put(p,o.get('coordinateX',''),[158,133.5,330,147],key='coordinateX')
+        put(p,o.get('coordinateY',''),[353,133.5,530,147],key='coordinateY')
         put(p,o.get('contractor',''),[140,103.5,475,116.7],key='contractor');put(p,o.get('id',''),[159,119.1,477,131.5],key='id');put(p,v['dateText'],[92,435.3,225,447.5],key='dateText')
         put(p,o.get('representative',''),[108,405.6,225,418.6],float(o.get('fontScale',1)),key='representative')
 
