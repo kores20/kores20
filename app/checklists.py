@@ -124,8 +124,6 @@ def checklist_catalog(inspection_labels):
         for index in range(count):
             label=inspection_labels[index] if tag=='inspection' else checklist_label(tag,index)
             row={'number':CHECKLISTS[tag][index]['number'] if tag in CHECKLISTS else str(index+1),'label':label}
-            if tag not in CHECKLISTS and tag not in EXTRA_LABELS and tag!='inspection':
-                row['image']=f'/api/checklist/row?tag={tag}&index={index}'
             rows.append(row)
         result[tag]=rows
     return result

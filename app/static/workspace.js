@@ -32,7 +32,7 @@ async function changeDelivery(uid,stage){
  try{const o=orders.find(o=>o.uid===uid);await persist(o);const snapshot=JSON.stringify(o),result=await api('/api/progress',{uid,stage});if(JSON.stringify(o)===snapshot)questionMap[uid]=result;toast(stage==='delivered'?'سجلنا تسليم الأمر':'ألغينا علامة التسليم')}
  finally{deliveryBusy.delete(uid);renderTable();updateWorkflowDetail()}
 }
-function missingRows(){return orders.filter(ownerMatches).filter(o=>!o.archived).flatMap(o=>(questionMap[o.uid]?.questions||[]).map(q=>({o,q,id:o.uid+':'+q.key})))}
+function missingRows(){return orders.filter(ownerMatches).filter(o=>!o.archived).flatMap(o=>(questionMap[o.uid]?.questions||[]).map(q=>({o,q:{...q,label:questionLabel(q)},id:o.uid+':'+q.key})))}
 function renderWorkspace(){
  const rows=missingRows();$('#side-missing-count').textContent=rows.length;
  const remaining=new Set(rows.map(row=>row.id));for(const id of missingDrafts.keys())if(!remaining.has(id))missingDrafts.delete(id);
@@ -57,7 +57,7 @@ function renderMissing(){
  const rows=all.filter(r=>(category==='all'||r.q.section===category)&&(!search||[r.o.id,r.o.contractor,r.o.site,r.q.label].some(v=>String(v||'').toLowerCase().includes(search))));
  missingPage=Math.min(missingPage,Math.max(0,Math.ceil(rows.length/missingPageSize)-1));
  const start=missingPage*missingPageSize,visible=rows.slice(start,start+missingPageSize);
- $('#missing-body').innerHTML=visible.map(row=>`<tr data-missing-row="${esc(row.id)}" data-missing-uid="${esc(row.o.uid)}" data-missing-key="${esc(row.q.key)}"><td><button class="missing-order-link" data-open="${esc(row.o.uid)}">${esc(row.o.id||'مسودة جديدة')}</button><small>${esc([row.o.contractor,row.o.site].filter(Boolean).join(' · '))}</small></td><td><small>${esc(row.q.section)}</small><b>${esc(row.q.label)}</b>${checklistImage(row.q.key)}</td><td class="missing-input-cell">${missingInput(row)}</td><td><div class="missing-row-actions"><button class="small-btn missing-save" data-missing-save="${esc(row.id)}">حفظ ✓</button><button class="missing-skip" data-missing-skip="${esc(row.id)}">أتركها فارغة</button></div></td></tr>`).join('');
+ $('#missing-body').innerHTML=visible.map(row=>`<tr data-missing-row="${esc(row.id)}" data-missing-uid="${esc(row.o.uid)}" data-missing-key="${esc(row.q.key)}"><td><button class="missing-order-link" data-open="${esc(row.o.uid)}">${esc(row.o.id||'مسودة جديدة')}</button><small>${esc([row.o.contractor,row.o.site].filter(Boolean).join(' · '))}</small></td><td><small>${esc(row.q.section)}</small><b>${esc(questionLabel(row.q))}</b></td><td class="missing-input-cell">${missingInput(row)}</td><td><div class="missing-row-actions"><button class="small-btn missing-save" data-missing-save="${esc(row.id)}">حفظ ✓</button><button class="missing-skip" data-missing-skip="${esc(row.id)}">أتركها فارغة</button></div></td></tr>`).join('');
  $('#missing-empty').classList.toggle('hidden',!!rows.length);$('#missing-empty').textContent=all.length?'لا توجد نواقص تطابق البحث.':'اكتملت النواقص. يمكنك مراجعة الأوامر وتصديرها.';
  $('#missing-page-info').textContent=rows.length?`عرض ${start+1}–${Math.min(start+missingPageSize,rows.length)} من ${rows.length} خانة`:'لا توجد خانات ناقصة';
  $('#missing-prev').disabled=missingPage===0;$('#missing-next').disabled=start+missingPageSize>=rows.length;

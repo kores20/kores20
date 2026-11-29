@@ -26,7 +26,7 @@ from .signing import KINDS, inspect_asset, signing_config, validate_signing_conf
 from .consultants import CONSULTANTS
 from . import workflow, accounts
 from .checklists import CHECK_COUNTS, checklist_catalog
-from .checklist_views import checklist_row_image
+from .checklist_text import fill_template_labels
 
 ROOT=Path(__file__).parent
 DATA=Path(os.getenv('DATA_DIR',str(ROOT.parent/'.data')));DATA.mkdir(parents=True,exist_ok=True)
@@ -428,11 +428,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200,{'orders':orders,'settings':settings,'owners':owners,'statuses':status_batch(orders,settings,user=self.user)});return
             if path=='/api/backup':self.reply(200,backup_data(self.user));return
             if path=='/api/schema':
-                self.reply(200,{'forms':FORMS,'works':WORKS,'questions':QUESTIONS,'lvQuestions':LV_QUESTIONS,'defaults':DEFAULTS,'patterns':PATTERNS,'consultants':[c for c in CONSULTANTS if not self.user or self.user['role']=='admin' or c['name']==self.user['consultant']],'checklists':checklist_catalog(QUESTIONS)});return
-            if path=='/api/checklist/row':
-                query=parse_qs(url.query)
-                with PDF_LOCK:raw=checklist_row_image(query.get('tag',[''])[0],int(query.get('index',['-1'])[0]))
-                self.reply(200,raw,'image/png');return
+                with PDF_LOCK:catalog=fill_template_labels(checklist_catalog(QUESTIONS))
+                self.reply(200,{'forms':FORMS,'works':WORKS,'questions':QUESTIONS,'lvQuestions':LV_QUESTIONS,'defaults':DEFAULTS,'patterns':PATTERNS,'consultants':[c for c in CONSULTANTS if not self.user or self.user['role']=='admin' or c['name']==self.user['consultant']],'checklists':catalog});return
             if path=='/api/new':
                 settings=accounts.settings_for(self.user,get_settings());o=new_order(settings);o['uid']=uuid.uuid4().hex;self.reply(200,o);return
             if path in ['/api/signing','/api/signing/image','/api/forms','/api/forms/editor','/api/migration','/api/accounts','/api/accounts/rollback']:accounts.require_admin(self.user)

@@ -75,7 +75,7 @@ class AccountHTTPTests(unittest.TestCase):
         cls.env.stop();cls.data_patch.stop();cls.tmp.cleanup()
     def test_01_authentication_and_csrf(self):
         guest=Client(self.base)
-        for endpoint in ['/api/state','/api/backup','/api/template?code=LV','/api/signing/image?kind=signature-ali','/api/checklist/row?tag=26&index=0']:
+        for endpoint in ['/api/state','/api/backup','/api/template?code=LV','/api/signing/image?kind=signature-ali','/api/schema']:
             self.assertEqual(guest.request(endpoint)[0],401)
         self.assertEqual(guest.request('/api/auth/login',{'username':'primary','password':'bad'})[0],403)
         self.assertEqual(guest.request('/api/auth/login',{'username':'primary','password':'primary-password-test'},origin='https://evil.example')[0],403)

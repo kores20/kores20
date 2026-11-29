@@ -64,16 +64,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert page.locator('#original-check-template').count()==0
                 row_count=page.locator('.checklist-row').count()
                 assert page.locator('[data-check-value]').count()==row_count*4
+                expect(page.locator('#editor-content img,.checklist-preview')).to_have_count(0)
                 if code in ['26','05','06-transformer','06-rmu']:
-                    expect(page.locator('.checklist-source')).to_have_count(row_count)
-                    image=page.locator('.checklist-source').first;image.scroll_into_view_if_needed()
-                    page.wait_for_function('document.querySelector(".checklist-source").complete && document.querySelector(".checklist-source").naturalWidth>0')
-                    if code=='26':
-                        page.locator('.checklist-preview').first.click()
-                        expect(page.locator('#checklist-zoom')).to_be_visible()
-                        page.click('[data-close="checklist-zoom"]')
-                    for src in page.locator('.checklist-source').evaluate_all('(els)=>els.map(e=>e.getAttribute("src"))'):
-                        assert page.request.get(URL+src).status==200,src
+                    labels=page.locator('.check-description>span').all_text_contents()
+                    assert labels==[f'Original printed question {i+1}' for i in range(row_count)],(code,labels)
+                    page.locator('[data-check-index="0"][data-check-value="لا"]').click()
+                    expect(page.locator('[data-check-index="0"][data-check-value="لا"]')).to_have_class('choice selected')
             page.click('[data-tab="forms"]')
             lv=page.locator('.form-card').filter(has_text='فحص الجهد المنخفض')
             lv.locator('summary').click();expect(lv.locator('.automatic-form-row')).to_have_count(14)
@@ -83,6 +79,10 @@ with tempfile.TemporaryDirectory() as tmp:
             backup=page.request.get(URL+'/api/backup').json()
             saved=next(o for o in backup['orders'] if o['uid']==edited['uid'])
             assert saved['safetyRows'][0][0]=='ملاحظة خاصة بهذا الأمر' and saved['safetyEdits']
+            page.click('[data-close="editor"]');page.click('#nav-missing');page.fill('#missing-search','Original printed question 2')
+            expect(page.locator('#missing-body tr')).to_have_count(2)
+            assert 'Original printed question 2' in page.locator('#missing-body').inner_text()
+            assert page.locator('#missing-body img').count()==0
             assert not errors,errors
-            browser.close();print('PASS: fixed safety defaults, per-order edits/blanks, independent orders, reload/backup, all checklist options, inline originals, automatic LV, mobile')
+            browser.close();print('PASS: fixed safety defaults, per-order edits/blanks, independent orders, reload/backup, all written checklist questions/options, automatic LV, mobile')
     finally:server.terminate();server.wait()
