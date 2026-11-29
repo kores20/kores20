@@ -11,7 +11,7 @@ from pathlib import Path
 import fitz
 from PIL import Image, ImageChops
 
-from .schema import selected_forms, lv_checks
+from .schema import selected_forms, lv_checks, DEFAULTS
 from .storage import read_template
 from .form_editor import ACTIVE, Overlay
 from .form_settings import form_config, check_override
@@ -99,7 +99,7 @@ def data_values(o):
     try:
         dt=date.fromisoformat(o.get('date',''));v['weekday']=['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'][dt.weekday()];v['shortDate']=dt.strftime('%d/%m')
     except ValueError:v['weekday']=v['shortDate']=''
-    for i,row in enumerate(o.get('safetyRows',[])):
+    for i,row in enumerate(o.get('safetyRows') if o.get('safetyRows') is not None else DEFAULTS['safetyRows']):
         for j,text in enumerate(row):v[f'safety.{i}.{j}']=text
     return v
 
@@ -197,6 +197,8 @@ def repeat_names_in_signature_boxes(page,code,o):
 
 def draw_form(page,src,code,o,settings=None,assets=None):
     v=data_values(o)
+    overlay=ACTIVE.get()
+    if overlay:overlay.order_text_overrides={key:v.get(key,'') for key in o.get('safetyEdits',[]) if re.fullmatch(r'safety\.[0-2]\.[0-2]',key)} if code=='22' else {}
     if code in KEYS:
         for entry,key in zip(LAYOUT[code],KEYS[code]):
             box=entry['box'].copy()

@@ -57,6 +57,7 @@ class Overlay:
         mode=rule.get('mode','auto')
         if mode=='fixed':text=rule.get('text','')
         elif mode=='blank':text=''
+        if field_id in getattr(self,'order_text_overrides',{}):text=self.order_text_overrides[field_id]
         self.fields.append({'id':field_id,'kind':'text','key':key,'label':rule.get('label') or label_for(key),
                             'defaultBox':default_box,'box':box,'defaultFontSize':22*scale,
                             'fontSize':font_size,'mode':mode,'example':str(text or '')})

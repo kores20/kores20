@@ -89,7 +89,7 @@ def new_order(settings=None):
     d.update({'id':'','workCode':'801','consultantCode':'912','date':'','site':'','feeder':'',
       'coordinateX':'','coordinateY':'','description':'','permit':'','mainBreaker':'','voltage':'','operator':'','operatorId':'',
       'mode':'bundle','works':['meter'],'meters':[],'customFields':{},'skipped':[], 'assessments':deepcopy(patterns),'checkOverrides':{},
-      'inspectionNotes':{'1':'عامل مشارك'},'excavationLength':'','mvSize':'','mvLength':'','lvSize':'','lvLength':'',
+      'safetyEdits':[],'inspectionNotes':{'1':'عامل مشارك'},'excavationLength':'','mvSize':'','mvLength':'','lvSize':'','lvLength':'',
       'transformerKva':'','rmuCells':'','voltageKv':'','terminationNotes':'','equipmentNumber':''})
     return d
 
