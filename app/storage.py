@@ -71,6 +71,8 @@ def open_db(directory):
                 c.execute('CREATE TABLE IF NOT EXISTS order_progress (uid TEXT PRIMARY KEY, data TEXT NOT NULL)')
                 if not c.postgres and 'updated_at' not in [r[1] for r in c.execute('PRAGMA table_info(orders)')]:
                     c.execute("ALTER TABLE orders ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
+                from .accounts import initialize
+                initialize(c)
                 c.connection.commit();_initialized.add(key)
     except Exception:
         try:c.connection.rollback()

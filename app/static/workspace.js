@@ -32,7 +32,7 @@ async function changeDelivery(uid,stage){
  try{const o=orders.find(o=>o.uid===uid);await persist(o);const snapshot=JSON.stringify(o),result=await api('/api/progress',{uid,stage});if(JSON.stringify(o)===snapshot)questionMap[uid]=result;toast(stage==='delivered'?'سجلنا تسليم الأمر':'ألغينا علامة التسليم')}
  finally{deliveryBusy.delete(uid);renderTable();updateWorkflowDetail()}
 }
-function missingRows(){return orders.filter(o=>!o.archived).flatMap(o=>(questionMap[o.uid]?.questions||[]).map(q=>({o,q,id:o.uid+':'+q.key})))}
+function missingRows(){return orders.filter(ownerMatches).filter(o=>!o.archived).flatMap(o=>(questionMap[o.uid]?.questions||[]).map(q=>({o,q,id:o.uid+':'+q.key})))}
 function renderWorkspace(){
  const rows=missingRows();$('#side-missing-count').textContent=rows.length;
  const remaining=new Set(rows.map(row=>row.id));for(const id of missingDrafts.keys())if(!remaining.has(id))missingDrafts.delete(id);
