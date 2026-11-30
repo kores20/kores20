@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 DEFAULT_VISIBILITY = {
+    'OH-14': {'mode':'works','works':['overhead']},
     **{c: {'mode': 'always', 'works': []} for c in ['01', 'inspection', '22', '03', '02', '26', 'LV']},
     **{c: {'mode': 'works', 'works': ['meter']} for c in ['24', '25', '16']},
     '05': {'mode': 'works', 'works': ['excavation']},
@@ -13,7 +14,7 @@ DEFAULT_VISIBILITY = {
     '07': {'mode': 'works', 'works': ['panel']},
 }
 FORM_ORDER = ['01', 'inspection', '22', '03', '02', '26', '24', '25', '16', '05', '10',
-              '09', '06-transformer', '06-rmu', '08', '07', 'LV']
+              '09', '06-transformer', '06-rmu', '08', '07', 'LV', 'OH-14']
 
 
 def form_config(settings, code):
@@ -68,6 +69,8 @@ FIELD_USES = {
     'transformerKva': {'06-transformer':['foundationLabel']}, 'rmuCells': {'06-rmu':['foundationLabel']},
     'terminationNotes': {'10':['terminationNotes']},
 }
+FIELD_USES['contractor']['OH-14']=['contractor']
+FIELD_USES['inspector']['OH-14']=['inspector']
 FIELD_USES['contractor']['inspection']=['contractorLabel']
 for _code,_count in [('inspection',2),('22',3),('03',3),('02',2),('16',2)]:
     FIELD_USES['inspector'][_code]=['inspector']+[f'inspector#{n}' for n in range(2,_count+1)]

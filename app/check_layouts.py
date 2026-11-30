@@ -50,6 +50,12 @@ def check_specs(code, src, order):
     elif code=='09':
         ys=[189.35,201.35,213.35,228.85,247.75,263.15,275.15,287.15,299.15,314.65,342.05,354.05,366.05,378.05,390.05,402.05,414.05,438.05,450.05,465.55,480.95,492.95,516.95,528.95,540.95,552.95,564.95,576.95,588.95,612.95,624.95]
         for i,y in enumerate(ys):add(code,i+1,y+13.8,313,341)
+    elif code=='OH-14':
+        from .overhead import ROWS
+        for i,row in enumerate(ROWS):
+            y=(row['top']+row['bottom'])/2
+            add(code,i+1,y,sum(row['yes'])/2,sum(row['no'])/2)
+            result[-1]['naBox']=[row['yes'][0]+1,y-4.8,row['yes'][1]-1,y+4.8]
     elif code=='LV':
         for i,y in enumerate([170.5,185.5,200.6,215.6,230.6,245.7,260.7,275.8,290.8,305.9,320.9,336,351,366]):add(code,i+1,y,610.6,710,label=LV_QUESTIONS[i])
     elif code=='03':

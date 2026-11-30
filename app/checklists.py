@@ -1,8 +1,11 @@
 """Reviewed checklist wording and printed row numbers; assessment indexes stay stable."""
 CHECK_COUNTS={'inspection':26,'26':13,'24':9,'16':9,'05':25,'08':7,'09':31,
-              '07':13,'06-transformer':6,'06-rmu':6,'10-joint':14,'10-termination':13}
+              '07':13,'06-transformer':6,'06-rmu':6,'10-joint':14,'10-termination':13,'OH-14':40}
+
+from .overhead import ROWS as OVERHEAD_ROWS
 
 CHECKLISTS={
+ 'OH-14':[{key:row[key] for key in ['number','label','group']} for row in OVERHEAD_ROWS],
  '07':[
     {'number':'1','label':'هل تم تثبيت قاعدة لوحة التوزيع بطريقة صحيحة؟'},
     {'number':'2.1','label':'موقع قاعدة لوحة التوزيع: هل تبعد 20 سم عن حد حائط المبنى؟'},
@@ -124,6 +127,7 @@ def checklist_catalog(inspection_labels):
         for index in range(count):
             label=inspection_labels[index] if tag=='inspection' else checklist_label(tag,index)
             row={'number':CHECKLISTS[tag][index]['number'] if tag in CHECKLISTS else str(index+1),'label':label}
+            if tag=='OH-14':row['group']=CHECKLISTS[tag][index]['group']
             rows.append(row)
         result[tag]=rows
     return result

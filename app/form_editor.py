@@ -30,6 +30,9 @@ LABELS = {
 
 
 def label_for(key):
+    if key.startswith('overheadNotes.'):
+        from .overhead import NOTES
+        return NOTES.get(key.split('.',1)[1],(key,None))[0]
     if key.startswith('custom-'):return 'نص مضاف'
     if key.startswith('meters.'):
         _, row, field = key.split('.')

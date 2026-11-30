@@ -11,7 +11,10 @@ from .consultants import CONSULTANTS
 KINDS={'signature','stamp'}|{c['signatureKind'] for c in CONSULTANTS}
 DEFAULT_SIGNING={'owner':'علي الشهري','signatureEnabled':True,'stampEnabled':True}
 # Source ids identify the printed consultant's name, not the contractor or PDC.
+from .overhead import SIGNATURE_BOX as OVERHEAD_SIGNATURE_BOX
+
 SIGNATURE_BOXES={
+ 'OH-14':[('inspector',OVERHEAD_SIGNATURE_BOX,'التوقيع — ممثل الاستشاري')],
  '01':[('inspector',[90,591,258,613],'التوقيع — ممثل الاستشاري')],
  'inspection':[('inspector#2',[75,656,236,672],'التوقيع — ممثل الاستشاري')],
  '22':[('inspector#2',[195,225,310,248],'التوقيع — معد التقرير'),('inspector#3',[55,566,167,584],'التوقيع — ممثل الاستشاري')],

@@ -26,6 +26,7 @@ from .signing import KINDS, inspect_asset, signing_config, validate_signing_conf
 from .consultants import CONSULTANTS
 from . import workflow, accounts
 from .checklists import CHECK_COUNTS, checklist_catalog
+from .overhead import NOTES as OVERHEAD_NOTES
 from .checklist_text import fill_template_labels
 
 ROOT=Path(__file__).parent
@@ -177,6 +178,8 @@ def validate(o):
         if not isinstance(key,str) or len(key)>80:raise ValueError('معرّف بند الفحص غير صالح')
         tag,_,number=key.rpartition('.')
         if tag not in CHECK_COUNTS or not number.isdigit() or str(int(number))!=number or not 1<=int(number)<=CHECK_COUNTS[tag] or value not in ['','نعم','لا','لا ينطبق']:raise ValueError('تعديل بند فحص غير صالح')
+    overhead=o.get('overheadNotes',{})
+    if not isinstance(overhead,dict) or set(overhead)-set(OVERHEAD_NOTES) or any(not isinstance(value,str) or len(value)>500 for value in overhead.values()):raise ValueError('ملاحظات الأعمال الهوائية غير صالحة')
     edits=o.get('safetyEdits',[])
     if not isinstance(edits,list) or len(edits)>9 or any(not isinstance(key,str) or not re.fullmatch(r'safety\.[0-2]\.[0-2]',key) for key in edits):raise ValueError('تعديلات ملاحظات السلامة غير صالحة')
     rows=o.get('safetyRows')
@@ -429,7 +432,7 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/backup':self.reply(200,backup_data(self.user));return
             if path=='/api/schema':
                 with PDF_LOCK:catalog=fill_template_labels(checklist_catalog(QUESTIONS))
-                self.reply(200,{'forms':FORMS,'works':WORKS,'questions':QUESTIONS,'lvQuestions':LV_QUESTIONS,'defaults':DEFAULTS,'patterns':PATTERNS,'consultants':[c for c in CONSULTANTS if not self.user or self.user['role']=='admin' or c['name']==self.user['consultant']],'checklists':catalog});return
+                self.reply(200,{'forms':FORMS,'works':WORKS,'questions':QUESTIONS,'lvQuestions':LV_QUESTIONS,'defaults':DEFAULTS,'patterns':PATTERNS,'consultants':[c for c in CONSULTANTS if not self.user or self.user['role']=='admin' or c['name']==self.user['consultant']],'checklists':catalog,'overheadNotes':[{"key":key,"label":value[0]} for key,value in OVERHEAD_NOTES.items()]});return
             if path=='/api/new':
                 settings=accounts.settings_for(self.user,get_settings());o=new_order(settings);o['uid']=uuid.uuid4().hex;self.reply(200,o);return
             if path in ['/api/signing','/api/signing/image','/api/forms','/api/forms/editor','/api/migration','/api/accounts','/api/accounts/rollback']:accounts.require_admin(self.user)

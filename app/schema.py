@@ -35,9 +35,9 @@ FORMS = {'01':'تسليم الموقع','inspection':'تفتيش الموقع','
  '03':'يومية الاستشاري','02':'يومية المقاول','26':'متابعة المخالفات','24':'إجراء 190',
  '25':'إجراء 200','16':'تركيب العداد','05':'الحفر والتمديد','10':'الوصلات والنهايات',
  '09':'المحول والوحدة الحلقية','06-transformer':'قاعدة المحول','06-rmu':'قاعدة الوحدة الحلقية',
- '08':'التأريض','07':'لوحة التوزيع','LV':'فحص الجهد المنخفض'}
+ '08':'التأريض','07':'لوحة التوزيع','LV':'فحص الجهد المنخفض','OH-14':'فحص الأعمال الهوائية'}
 WORKS = {'meter':'تركيب عداد','excavation':'حفر وتمديد','joint':'وصلة لحام',
- 'termination':'نهاية طرفية','transformer':'محول','rmu':'وحدة حلقية','panel':'لوحة توزيع (بيلر)','earthing':'تأريض','lv':'فحص LV'}
+ 'termination':'نهاية طرفية','transformer':'محول','rmu':'وحدة حلقية','panel':'لوحة توزيع (بيلر)','earthing':'تأريض','lv':'فحص LV','overhead':'أعمال هوائية'}
 LV_QUESTIONS = [
     'لوحة الجهد المنخفض مثبتة ومتوازنة',
     'نهايات كابلات لوحة الجهد المنخفض موصلة بصورة صحيحة',
@@ -89,7 +89,7 @@ def new_order(settings=None):
     d.update({'id':'','workCode':'801','consultantCode':'912','date':'','site':'','feeder':'',
       'coordinateX':'','coordinateY':'','description':'','permit':'','mainBreaker':'','voltage':'','operator':'','operatorId':'',
       'mode':'bundle','works':['meter'],'meters':[],'customFields':{},'skipped':[], 'assessments':deepcopy(patterns),'checkOverrides':{},
-      'safetyEdits':[],'inspectionNotes':{'1':'عامل مشارك'},'excavationLength':'','mvSize':'','mvLength':'','lvSize':'','lvLength':'',
+      'overheadNotes':{},'safetyEdits':[],'inspectionNotes':{'1':'عامل مشارك'},'excavationLength':'','mvSize':'','mvLength':'','lvSize':'','lvLength':'',
       'transformerKva':'','rmuCells':'','voltageKv':'','terminationNotes':'','equipmentNumber':''})
     return d
 
@@ -142,7 +142,7 @@ def missing(o, settings=None):
     # Checklist applicability is explicit; skipped answers remain empty in PDF.
     for code in selected_forms(o,settings):
         if code in ['25','01','02','03','22','LV']:continue
-        count={'inspection':26,'26':13,'24':9,'16':9,'05':25,'08':7,'07':13,'09':31,'LV':14,'06-transformer':6,'06-rmu':6}.get(code,0)
+        count={'inspection':26,'26':13,'24':9,'16':9,'05':25,'08':7,'07':13,'09':31,'LV':14,'06-transformer':6,'06-rmu':6,'OH-14':40}.get(code,0)
         if code=='10':
             for tag,n in [('10-joint',14),('10-termination',13)]:
                 if ('joint' if tag.endswith('joint') else 'termination') in works:

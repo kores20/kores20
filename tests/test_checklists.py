@@ -31,7 +31,8 @@ class ChecklistTests(unittest.TestCase):
             for i,spec in enumerate(specs):
                 self.assertEqual(spec['id'],f'{tag}.{i+1}')
                 self.assertEqual(spec['label'],rows[i]['label'])
-                self.assertIn('هل',spec['label'])
+                if tag=='OH-14':self.assertIn(' — ',spec['label'])
+                else:self.assertIn('هل',spec['label'])
         labels={q['key']:q['label'] for q in missing(self.order)}
         self.assertIn('20 سم',labels['assessments.07.1'])
         self.assertIn('ترتيب الأطوار',labels['assessments.10-termination.11'])

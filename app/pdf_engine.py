@@ -181,6 +181,10 @@ def extras(p,code,o,v):
     elif code=='10':
         for k,b in [('division',[198,92,284,103]),('region',[410,90,491,102]),('contractor',[174,103,299,115]),('id',[368,103,491,115]),('equipmentNumber',[400,365,495,377]),('inspector',[352,588,521,602])]:f(k,b)
         put(p,o.get('terminationNotes',''),[83,560,555,578],key='terminationNotes')
+    elif code=='OH-14':
+        from .overhead import TEXT_BOXES, NOTES
+        for key,box in TEXT_BOXES.items():put(p,v.get(key,''),box,key=key)
+        for key,(_,box) in NOTES.items():put(p,o.get('overheadNotes',{}).get(key,''),box,key='overheadNotes.'+key)
     elif code=='LV':
         put(p,o.get('coordinateX',''),[158,133.5,330,147],key='coordinateX')
         put(p,o.get('coordinateY',''),[353,133.5,530,147],key='coordinateY')
