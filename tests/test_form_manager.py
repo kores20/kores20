@@ -120,6 +120,7 @@ class FormManagerTests(unittest.TestCase):
         finally:ACTIVE.reset(token)
         calls=[call.args[1:] for call in tick.call_args_list]
         self.assertIn((713,172.5,2),calls)
+        self.assertEqual(next(c.kwargs["value"] for c in tick.call_args_list if c.args[1]==713),"لا")
         self.assertFalse(any(args[1]==230.6 for args in calls))
         self.assertIn((610.6,320.9,1),calls)
 

@@ -79,8 +79,22 @@ def put(p,text,box,scale=1,key=None):
     target=fitz.Rect(b.x0+(b.width-w)/2,b.y0+(b.height-h)/2,b.x0+(b.width+w)/2,b.y0+(b.height+h)/2)
     with fitz.open(stream=raw,filetype='pdf') as doc:p.show_pdf_page(target,doc,0,clip=clip)
 
-def tick(p,x,y,scale=1):
-    p.draw_polyline([fitz.Point(x-3*scale,y),fitz.Point(x-scale,y+3*scale),fitz.Point(x+5*scale,y-4*scale)],color=BLUE,width=max(.5,scale))
+def tick(p,x,y,scale=1,*,value="نعم",index=0):
+    # Vary the pen strokes by row so previews and exports stay identical.
+    lean, depth, rise = ((0,2.8,3.6),(.45,3.2,4),(-.3,2.6,3.2),(.2,3,3.4))[index % 4]
+    def point(u,v):
+        return fitz.Point(x+(u+lean*v/3)*scale,y+v*scale)
+
+    pen=p.new_shape()
+    if value=='لا':
+        pen.draw_bezier(point(-4,-3),point(-2,-2.4),point(2,1),point(4,depth))
+        pen.draw_bezier(point(-4,3),point(-2,.5),point(1,-2),point(4,-rise))
+    else:
+        pen.draw_bezier(point(-4,1),point(-3,.1),point(-3.6,depth),point(-2.4,depth))
+        pen.draw_bezier(point(-2.4,depth),point(-1.4,depth),point(1,-rise+1),point(4.7,-rise))
+    pen.finish(color=(.13,.26,.75),width=max(.35,.39*scale),
+               lineCap=1,lineJoin=1,closePath=False)
+    pen.commit()
 
 def row_numbers(src,xmin,ymin,ymax):
     return {int(w[4]):(w[1]+w[3])/2 for w in src.get_text('words') if w[0]>xmin and ymin<w[1]<ymax and w[4].isdigit()}
@@ -127,7 +141,8 @@ def draw_checks(p,src,code,o):
         if spec['textBox']:
             box=spec['textBox'];put(p,value,[box[0]+dx,box[1]+dy,box[2]+dx,box[3]+dy],scale)
         elif value in spec['positions']:
-            x,y=spec['positions'][value];tick(p,x+dx,y+dy,scale)
+            x,y=spec['positions'][value]
+            tick(p,x+dx,y+dy,scale,value=value,index=spec['index'])
         elif value:
             box=spec.get('naBox',spec['box']);put(p,value,[box[0]+dx,box[1]+dy,box[2]+dx,box[3]+dy],scale)
     if code=='inspection':
