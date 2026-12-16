@@ -173,6 +173,8 @@ def fill_meter(p,o,meters,v):
         for key,(x,x1) in METER_COLS.items():put(p,values.get(key,''),[x,y,x1,y+13.5],key=f'meters.{i}.{key}')
     for key,box in [('representative',[326,383,506,409]),('inspector',[326,414,506,441]),('operator',[436,505,543,537]),('operatorId',[329,505,352,537])]:put(p,v.get(key,''),box,key=key)
 
+    put(p,date_text(o.get('postingDate')),[26,511,128,531],key='postingDate')
+
 def extras(p,code,o,v):
     # These rectangles use the current originals (including the added footer).
     def f(k,b):
@@ -250,7 +252,7 @@ def example_order(settings=None):
     o=new_order(settings)
     o.update(id='264000001',date='2026-10-21',site='موقع للمعاينة',feeder='000000',
              description='أعمال للمعاينة',permit='0000',mainBreaker='400',
-             operator='مدخل البيانات',operatorId='000000',excavationLength='100',
+             postingDate='2026-10-22',operator='مدخل البيانات',operatorId='000000',excavationLength='100',
              mvSize='3×500',mvLength='100',lvSize='4×300',lvLength='120',
              transformerKva='500',rmuCells='3',terminationNotes='نهايات طرفية',
              equipmentNumber='000000',meters=[{'serial':'ECC2520842100000','breaker':'70','subscription':'000000'}])

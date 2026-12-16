@@ -161,6 +161,16 @@ class PDFTests(unittest.TestCase):
         self.assertEqual([call.args[1:3] for call in tick.call_args_list],
                          [(610.6,y) for y in [230.6,245.7,320.9,336,351,366]])
 
+    def test_meter_posting_date_left_of_signature(self):
+        o=complete_order()
+        o.pop('postingDate',None)
+        for value,expected in [(None,''),('2026-11-07','07/11/2026')]:
+            if value:
+                o['postingDate']=value
+            with patch('app.pdf_engine.put') as put:
+                fill_meter(None,o,[],data_values(o))
+            put.assert_any_call(None,expected,[26,511,128,531],key='postingDate')
+
     def test_saved_legacy_procedure_dates_do_not_print(self):
         o=complete_order();values=data_values(o)
         self.assertNotIn('date190Text',values)

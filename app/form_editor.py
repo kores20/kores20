@@ -19,7 +19,7 @@ LABELS = {
     'note1':'ملاحظة البند الأول', 'reportNumber':'رقم التقرير', 'safetyArea':'منطقة تقرير السلامة',
     'safetyRecipient':'الجهة المرسل لها التقرير', 'attendance':'فترة التواجد', 'workCode':'رمز العمل',
     'customer':'اسم المشترك', 'excavationLength':'طول الحفر', 'operator':'مدخل البيانات',
-    'operatorId':'الرقم الوظيفي', 'meterCount':'عدد العدادات', 'mainBreaker':'القاطع الرئيسي',
+    'postingDate':'تاريخ الترحيل', 'operatorId':'الرقم الوظيفي', 'meterCount':'عدد العدادات', 'mainBreaker':'القاطع الرئيسي',
     'foundationLabel':'نوع القاعدة وسعتها', 'excavationSummary':'ملخص الحفر والكابلات',
     'equipmentNumber':'رقم المعدة', 'terminationNotes':'تفاصيل النهايات',
     'kind':'نوع الطلب', 'subscription':'رقم الاشتراك', 'place':'نوع المكان', 'previous':'سعة القاطع السابقة',
