@@ -37,7 +37,7 @@ KEYS={
  '03':['division','region','weekday','dateText','attendance','inspector','workCode','contractor','feeder','location','id','inspector','inspector'],
  '02':['region','division','contractor','representative','weekday','dateText','description','workCode','time','inspector','feeder','location','id','customer','inspector'],
  '26':['region','division','contractor','id','inspector'],
- '24':['id','location','contractor','feeder','representative','inspector'],
+ '24':['id','location','contractor','feeder','representative','inspector','postingDate190'],
  '16':['division','region','id','location','contractor','inspector','inspector'],
 }
 NAME_SIGNATURE_BOXES={
@@ -107,7 +107,7 @@ def date_text(value):
 def data_values(o):
     v=dict(o)
     v.setdefault('handoverNotes','لا يوجد')
-    v.update(dateText=date_text(o.get('date')),
+    v.update(dateText=date_text(o.get('date')),postingDate190=date_text(o.get('postingDate190')),
       location=' — '.join(filter(None,[o.get('city',''),o.get('site','')])),department=' — '.join(filter(None,[o.get('region',''),o.get('division','')])),
       contractorLabel='المقاول: '+o.get('contractor',''),reportNumber='1',timeText=o.get('time','08:00')+' AM',note1=o.get('inspectionNotes',{}).get('1',''))
     try:
@@ -252,7 +252,7 @@ def example_order(settings=None):
     o=new_order(settings)
     o.update(id='264000001',date='2026-10-21',site='موقع للمعاينة',feeder='000000',
              description='أعمال للمعاينة',permit='0000',mainBreaker='400',
-             postingDate='2026-10-22',operator='مدخل البيانات',operatorId='000000',excavationLength='100',
+             postingDate190='2026-10-20',postingDate='2026-10-22',operator='مدخل البيانات',operatorId='000000',excavationLength='100',
              mvSize='3×500',mvLength='100',lvSize='4×300',lvLength='120',
              transformerKva='500',rmuCells='3',terminationNotes='نهايات طرفية',
              equipmentNumber='000000',meters=[{'serial':'ECC2520842100000','breaker':'70','subscription':'000000'}])

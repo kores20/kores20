@@ -161,6 +161,19 @@ class PDFTests(unittest.TestCase):
         self.assertEqual([call.args[1:3] for call in tick.call_args_list],
                          [(610.6,y) for y in [230.6,245.7,320.9,336,351,366]])
 
+    def test_190_posting_date_uses_its_own_layout_and_value(self):
+        from app.pdf_engine import draw_form
+        o=complete_order()
+        o['postingDate']='2026-12-01'
+        o.pop('postingDate190',None)
+        for value,expected in [(None,''),('2026-11-07','07/11/2026')]:
+            if value:
+                o['postingDate190']=value
+            with patch('app.pdf_engine.put') as put, patch('app.pdf_engine.draw_checks'):
+                draw_form(None,None,'24',o)
+            dates=[c.args[1:3] for c in put.call_args_list if c.kwargs.get('key')=='postingDate190']
+            self.assertEqual(dates,[(expected,[68,492,183,504])])
+
     def test_meter_posting_date_left_of_signature(self):
         o=complete_order()
         o.pop('postingDate',None)
