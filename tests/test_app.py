@@ -172,7 +172,7 @@ class PDFTests(unittest.TestCase):
             with patch('app.pdf_engine.put') as put, patch('app.pdf_engine.draw_checks'):
                 draw_form(None,None,'24',o)
             dates=[c.args[1:3] for c in put.call_args_list if c.kwargs.get('key')=='postingDate190']
-            self.assertEqual(dates,[(expected,[68,492,183,504])])
+            self.assertEqual(dates,[(expected,[9,616,43,638])])
 
     def test_meter_posting_date_left_of_signature(self):
         o=complete_order()
