@@ -301,6 +301,12 @@ def import_table(body,user=None):
         if delimiter=='|':rows=[[v for i,v in enumerate(r) if not (not v and i in [0,len(r)-1])] for r in rows]
     if len(rows)<2:raise ValueError('أضف صف العناوين ثم بيانات الأوامر')
     aliases={'رقم أمر العمل':'id','رقم الأمر':'id','رقم الطلب':'id','order':'id','id':'id','التاريخ':'date','تاريخ التنفيذ':'date','date':'date','رمز العمل':'workCode','نوع العمل':'workCode','workCode':'workCode','رمز الاستشاري':'consultantCode','consultantCode':'consultantCode','المدينة':'city','city':'city','الحي':'site','الموقع':'site','site':'site','المقاول':'contractor','contractor':'contractor','ممثل الاستشاري':'inspector','المفتش':'inspector','inspector':'inspector','ممثل المقاول':'representative','representative':'representative','رقم المغذي':'feeder','feeder':'feeder','رقم التصريح':'permit','permit':'permit','وصف العمل':'description','description':'description','الجهد':'voltage','الجهد (فولت)':'voltage','جهد المنخفض':'voltage','voltage':'voltage'}
+    for axis in ('X','Y'):
+        for prefix in ('','إحداثيات الموقع ','إحداثيات ','احداثيات الموقع ','احداثيات ','coordinate'):
+            for letter in (axis,axis.lower()):
+                aliases[prefix+letter]='coordinate'+axis
+    aliases.update({'خط الطول':'coordinateX','longitude':'coordinateX','Longitude':'coordinateX',
+                    'خط العرض':'coordinateY','latitude':'coordinateY','Latitude':'coordinateY'})
     heads=[aliases.get(str(x or '').strip(),str(x or '').strip()) for x in rows[0]]
     if 'id' not in heads:raise ValueError('أضف عمود «رقم أمر العمل» في الصف الأول')
     result=[]
@@ -481,7 +487,7 @@ class Handler(BaseHTTPRequestHandler):
                 if j.get('state')!='done':self.reply(404,{'error':'الملف غير جاهز'});return
                 self.reply(200,j['raw'],j['mime'],{'Content-Disposition':f'attachment; filename="{j["filename"]}"'});return
             if path=='/api/import-template':
-                sample='رقم أمر العمل,رمز الاستشاري,رمز العمل,المدينة,الحي,المقاول,تاريخ التنفيذ,ممثل المقاول,رقم المغذي,الجهد\n264000001,912,801,أبها,المروج,أفق البنية,2026-10-21,صدام محمد,000609,230\n'
+                sample='رقم أمر العمل,رمز الاستشاري,رمز العمل,المدينة,الحي,المقاول,تاريخ التنفيذ,ممثل المقاول,رقم المغذي,الجهد,إحداثيات الموقع X,إحداثيات الموقع Y\n264000001,912,801,أبها,المروج,أفق البنية,2026-10-21,صدام محمد,000609,230,42.5053,18.2164\n'
                 self.reply(200,b'\xef\xbb\xbf'+sample.encode(),'text/csv; charset=utf-8',{'Content-Disposition':'attachment; filename="orders-template.csv"'});return
             file=STATIC/('index.html' if path=='/' else path.lstrip('/'))
             if STATIC.resolve() not in file.resolve().parents or not file.is_file():self.reply(404,{'error':'غير موجود'});return

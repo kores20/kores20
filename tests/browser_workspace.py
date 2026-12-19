@@ -99,14 +99,14 @@ with tempfile.TemporaryDirectory() as tmp:
             assert page.request.get(URL+'/api/state').json()['statuses']['workspace-0']['workflow']['stage']=='needs_export'
             backup=page.request.get(URL+'/api/backup').json();assert backup['progress']['workspace-0']['exportFingerprint']
             # Large question lists are paginated and retain edits between pages.
-            extra=deepcopy(seed);extra.update(uid='workspace-large',id='264800005',works=['transformer','rmu','termination','earthing','panel','excavation'])
+            extra=deepcopy(seed);extra.update(uid='workspace-large',permit='',id='264800005',works=['transformer','rmu','termination','earthing','panel','excavation'])
             assert page.request.post(URL+'/api/save',data={'orders':[extra]}).ok
             page.reload();page.wait_for_function("document.querySelector('#stat-all').textContent==='5'")
             page.click('#nav-missing')
             assert page.locator('#missing-body tr').count()==40
-            row('workspace-large','transformerKva').locator('input').fill('777')
-            page.click('#missing-next');assert row('workspace-large','transformerKva').count()==0
-            page.click('#missing-prev');assert row('workspace-large','transformerKva').locator('input').input_value()=='777'
+            row('workspace-large','permit').locator('input').fill('777')
+            page.click('#missing-next');assert row('workspace-large','permit').count()==0
+            page.click('#missing-prev');assert row('workspace-large','permit').locator('input').input_value()=='777'
             assert not errors,errors
             print('PASS: missing text/date/choice/checks/works/meters/custom fields, draft retention, skip/search/mobile, real PDF export/delivery/edit warning, reload/backup, no JS errors')
             browser.close()

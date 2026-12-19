@@ -131,10 +131,6 @@ def missing(o, settings=None):
     if 'LV' in forms:
         add('coordinateX','إحداثيات الموقع X','text','إحداثيات LV')
         add('coordinateY','إحداثيات الموقع Y','text','إحداثيات LV')
-    if '05' in forms:
-        for k,l in [('excavationLength','طول الحفر بالمتر'),('mvSize','مقاس كابل المتوسط (أو اتركه فارغًا)'),('mvLength','طول كابل المتوسط بالمتر'),('lvSize','مقاس كابل المنخفض (أو اتركه فارغًا)'),('lvLength','طول كابل المنخفض بالمتر')]:add(k,l,'text','الحفر والتمديد')
-    for flag,key,label in [('transformer','transformerKva','سعة المحول kVA'),('rmu','rmuCells','عدد خلايا الوحدة الحلقية'),('termination','terminationNotes','مقاسات النهايات وعدد كل منها')]:
-        if flag in works or {'transformer':'06-transformer','rmu':'06-rmu','termination':'10'}[flag] in forms:add(key,label,'text','الأعمال')
     for field in custom_inputs(o,settings):
         if field['required']:
             add(f"customFields.{field['code']}.{field['id']}",field['label'],

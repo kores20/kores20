@@ -34,6 +34,14 @@ class SchemaTests(unittest.TestCase):
         o['mode']='inspection';self.assertEqual(selected_forms(o),['inspection'])
         self.assertFalse(any(q['section']=='العدادات' for q in missing(o)))
 
+    def test_work_details_optional(self):
+        o=complete_order()
+        o.update(works=['excavation','termination','transformer','rmu','earthing'],permit='')
+        keys={q['key'] for q in missing(o)}
+        self.assertIn('permit',keys)
+        self.assertFalse(keys & {'excavationLength','mvSize','mvLength','lvSize','lvLength',
+                                 'transformerKva','rmuCells','voltageKv','equipmentNumber','terminationNotes'})
+
     def test_lv_rules_follow_work_changes_on_existing_orders(self):
         o=complete_order()
         # Old manual patterns and skipped questions must not change the fixed LV ticks.
@@ -110,6 +118,18 @@ class PersistenceImportTests(unittest.TestCase):
         orders=server.import_table({'content':'رقم أمر العمل,الجهد\n264000001,230\n264000002,400'})
         self.assertEqual([o['voltage'] for o in orders],['230','400'])
         with self.assertRaises(ValueError):server.import_table({'content':'رقم أمر العمل,الجهد\n264000003,380'})
+
+    def test_import_coordinates(self):
+        wb=Workbook();ws=wb.active
+        ws.append(['رقم أمر العمل','إحداثيات الموقع Y','إحداثيات الموقع X'])
+        ws.append(['264000001',18.2164,'042.505300'])
+        ws.append(['264000002',None,0])
+        b=io.BytesIO();wb.save(b)
+        orders=server.import_table({'filename':'orders.xlsx','base64':base64.b64encode(b.getvalue()).decode()})
+        self.assertEqual([(o['coordinateX'],o['coordinateY']) for o in orders],
+                         [('042.505300','18.2164'),('0','')])
+        o=server.import_table({'content':'id,X,Y\n264000003,42.5,18.2'})[0]
+        self.assertEqual((o['coordinateX'],o['coordinateY']),('42.5','18.2'))
 
     def test_excel_and_cross_contractor_representative(self):
         wb=Workbook();ws=wb.active;ws.append(['رقم أمر العمل','رمز العمل','تاريخ التنفيذ','المقاول','رقم المغذي'])
