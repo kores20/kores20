@@ -119,6 +119,22 @@ class PersistenceImportTests(unittest.TestCase):
         self.assertEqual([o['voltage'] for o in orders],['230','400'])
         with self.assertRaises(ValueError):server.import_table({'content':'رقم أمر العمل,الجهد\n264000003,380'})
 
+    def test_import_excel_serial_date(self):
+        csv='رقم أمر العمل,تاريخ التنفيذ\n264000001,46371\n264000002,46371.75'
+        orders=server.import_table({'content':csv,'year':2025})
+        self.assertEqual([o['date'] for o in orders],['2026-12-15']*2)
+        with self.assertRaisesRegex(ValueError,'الصف 2'):
+            server.import_table({'content':'id,date\n264000003,2026'})
+
+        from openpyxl.utils.datetime import MAC_EPOCH, WINDOWS_EPOCH
+        for epoch,serial in [(WINDOWS_EPOCH,46371),(MAC_EPOCH,44909)]:
+            wb=Workbook();wb.epoch=epoch
+            wb.active.append(['id','date'])
+            wb.active.append(['264000003',serial])
+            b=io.BytesIO();wb.save(b)
+            orders=server.import_table({'filename':'orders.xlsx','base64':base64.b64encode(b.getvalue()).decode()})
+            self.assertEqual(orders[0]['date'],'2026-12-15')
+
     def test_import_coordinates(self):
         wb=Workbook();ws=wb.active
         ws.append(['رقم أمر العمل','إحداثيات الموقع Y','إحداثيات الموقع X'])

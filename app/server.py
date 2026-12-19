@@ -12,7 +12,7 @@ import time
 import traceback
 import uuid
 import zipfile
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -284,12 +284,16 @@ def save_changes(body,user=None):
     return {'saved':True,'statuses':statuses}
 
 def import_table(body,user=None):
+    # CSV and pasted tables have no workbook metadata. Assume Excel's 1900 system.
+    excel_epoch=date(1899,12,30)
     settings=accounts.settings_for(user,get_settings());year=int(body.get('year',date.today().year))
     if body.get('filename','').lower().endswith('.xlsx'):
         from openpyxl import load_workbook
         data=base64.b64decode(body['base64'],validate=True)
         if len(data)>8_000_000:raise ValueError('حجم الملف أكبر من 8 ميغابايت')
-        sheet=load_workbook(io.BytesIO(data),read_only=True,data_only=True).active
+        workbook=load_workbook(io.BytesIO(data),read_only=True,data_only=True)
+        excel_epoch=workbook.epoch.date()
+        sheet=workbook.active
         rows=list(itertools.islice(sheet.iter_rows(values_only=True,max_col=100),502))
         if len(rows)>501:raise ValueError('الحد 500 أمر في الاستيراد الواحد؛ قسّم الجدول إلى دفعتين')
     else:
@@ -317,6 +321,10 @@ def import_table(body,user=None):
             if key not in aliases.values() or value is None:continue
             if key=='date':
                 if isinstance(value,(date,datetime)):value=value.strftime('%Y-%m-%d')
+                elif re.fullmatch(r'[1-9][0-9]{4}(?:\.[0-9]+)?',str(value).strip()):
+                    # Five digits exclude standalone years. Ignore the time fraction.
+                    days=int(str(value).split('.')[0])
+                    value=(excel_epoch+timedelta(days=days)).isoformat()
                 else:
                     value=str(value).strip();parsed=None
                     for fmt in ['%Y-%m-%d','%d/%m/%Y','%d-%m-%Y','%d/%m','%d-%m']:
