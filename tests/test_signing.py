@@ -40,6 +40,27 @@ class SigningTests(unittest.TestCase):
         self.assertNotIn('raw',server.signing_status()['assets']['signature'])
         self.assertNotIn('signing',new_order(settings))
 
+    def test_saad_signature_only_in_lv_dbl(self):
+        from app.signing import DBL_SIGNATURE, draw_signing
+        from app.form_editor import Overlay
+        server.store_signing_asset(DBL_SIGNATURE,fixture('signature')['raw'])
+        assets=server.signing_assets()
+        for code,config,settings,expected in [
+            ('LV',{}, {},1),('25',{}, {},0),
+            ('LV',{}, {'signing':{'signatureEnabled':False}},0),
+            ('LV',{'images':{'dblSignature':{'mode':'blank'}}},{},0)]:
+            with fitz.open() as doc:
+                page=doc.new_page(width=810,height=600)
+                draw_signing(page,code,{},Overlay(code,config),assets,settings)
+                images=page.get_image_info()
+                self.assertEqual(len(images),expected)
+                if expected:
+                    pix=page.get_pixmap(alpha=True)
+                    box=Image.frombytes('RGBA',(pix.width,pix.height),pix.samples).getbbox()
+                    self.assertTrue(fitz.Rect(480,418,607,448).contains(fitz.Rect(box)),box)
+        server.delete_signing_asset(DBL_SIGNATURE)
+        self.assertNotIn(DBL_SIGNATURE,server.signing_assets())
+
     def test_rejects_blank_or_invalid_images(self):
         for raw in [b'bad image',b'']:
             with self.assertRaises(ValueError):inspect_asset(raw,'signature')

@@ -6,7 +6,7 @@ import json
 import re
 
 from .form_settings import configured_forms, form_config
-from .signing import signing_config, signature_asset_kind
+from .signing import DBL_SIGNATURE, signing_config, signature_asset_kind
 
 STAGES={'draft':'مسودة','ready':'جاهز للتصدير','exported':'تم التصدير',
         'delivered':'تم التسليم','needs_export':'عُدّل بعد التصدير'}
@@ -21,6 +21,8 @@ def fingerprint(order,settings,assets):
     if signing['signatureEnabled']:
         kind=signature_asset_kind(order.get('inspector',''),assets,settings)
         if kind:kinds.append(kind)
+        if 'LV' in forms and assets.get(DBL_SIGNATURE):
+            kinds.append(DBL_SIGNATURE)
     versions={kind:(assets.get(kind) or {}).get('metadata',assets.get(kind) or {}).get('version') for kind in kinds}
     rendered_order={key:value for key,value in order.items() if key!='archived'}
     payload={'order':rendered_order,'forms':forms,'configs':{c:form_config(settings,c) for c in forms},

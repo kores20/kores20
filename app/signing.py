@@ -8,7 +8,8 @@ import fitz
 from PIL import Image, ImageChops
 from .consultants import CONSULTANTS
 
-KINDS={'signature','stamp'}|{c['signatureKind'] for c in CONSULTANTS}
+DBL_SIGNATURE='signature-dbl-saad'
+KINDS={'signature','stamp',DBL_SIGNATURE}|{c['signatureKind'] for c in CONSULTANTS}
 DEFAULT_SIGNING={'owner':'علي الشهري','signatureEnabled':True,'stampEnabled':True}
 # Source ids identify the printed consultant's name, not the contractor or PDC.
 from .overhead import SIGNATURE_BOX as OVERHEAD_SIGNATURE_BOX
@@ -121,6 +122,12 @@ def draw_signing(page,code,order,overlay,assets,settings=None):
         allowed=config['signatureEnabled'] and kind is not None
         actual_box=overlay.image(key,box,label,'signature',allowed)
         if not overlay.capture and allowed and image_rules.get(key,{}).get('mode','auto')!='blank':draw_asset(page,assets[kind],actual_box)
+    if code=='LV':
+        key='dblSignature'
+        allowed=bool(config['signatureEnabled'] and assets.get(DBL_SIGNATURE))
+        box=overlay.image(key,[481,419,606,447],'توقيع سعد بتال — DBL','signature',allowed)
+        if not overlay.capture and allowed and image_rules.get(key,{}).get('mode','auto')!='blank':
+            draw_asset(page,assets[DBL_SIGNATURE],box)
     box=stamp_box(code,page.rect.width,page.rect.height)
     actual_box=overlay.image('consultantStamp',box,'الختم — أسفل يسار الصفحة','stamp',config['stampEnabled'] and bool(assets.get('stamp')))
     if not overlay.capture and config['stampEnabled'] and assets.get('stamp') and image_rules.get('consultantStamp',{}).get('mode','auto')!='blank':draw_asset(page,assets['stamp'],actual_box)
