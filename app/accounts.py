@@ -11,6 +11,7 @@ import time
 from http.cookies import SimpleCookie
 
 from .consultants import CONSULTANTS
+from .signing import DBL_SIGNATURE
 
 COOKIE='namothaj_session'
 SESSION_SECONDS=12*60*60
@@ -226,4 +227,4 @@ def assets_for(user,assets,settings):
     if not user or user['role']=='admin':return assets
     kind=next(c['signatureKind'] for c in CONSULTANTS if c['name']==user['consultant'])
     # Legacy unassigned signature is deliberately unavailable to the member.
-    return {k:v for k,v in assets.items() if k in ['stamp',kind]}
+    return {k:v for k,v in assets.items() if k in ['stamp',DBL_SIGNATURE,kind]}

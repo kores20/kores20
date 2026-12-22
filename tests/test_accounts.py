@@ -96,6 +96,9 @@ class AccountHTTPTests(unittest.TestCase):
             self.assertEqual(self.member.request('/api/save',body)[0],403)
         for endpoint,body in [('/api/forms/save',{'code':'01','config':{}}),('/api/signing/config',{'config':{}}),('/api/signing/upload',{'kind':'signature-ali','base64':'AA=='}),('/api/migration',{})]:
             self.assertEqual(self.member.request(endpoint,body)[0],403,endpoint)
+        self.assertEqual(self.member.request('/api/signing/image?kind=signature-dbl-saad')[0],403)
+        for action in ('upload','delete'):
+            self.assertEqual(self.member.request('/api/signing/'+action,{'kind':'signature-dbl-saad','base64':'AA=='})[0],403)
     def test_03_forged_order_endpoints(self):
         foreign=deepcopy(self.legacy);foreign['inspector']='فيصل العمري'
         for endpoint,body in [('/api/save',{'orders':[foreign]}),('/api/missing',{'order':foreign}),('/api/missing-batch',{'orders':[foreign]}),('/api/preview',{'order':foreign}),('/api/export',{'orders':[foreign]}),('/api/delete',{'uid':foreign['uid']}),('/api/progress',{'uid':foreign['uid'],'stage':'delivered'})]:
@@ -165,8 +168,8 @@ class AccountHTTPTests(unittest.TestCase):
         effective=accounts.settings_for(user,settings)
         self.assertTrue(all(r['text']=='فيصل العمري' for r in effective['formConfigs']['01']['fields'].values()))
         self.assertEqual(settings['formConfigs']['01']['fields']['inspector']['text'],'علي الشهري')
-        assets={'signature-ali':{},'signature':{},'signature-faisal':{},'stamp':{}}
-        self.assertEqual(set(accounts.assets_for(user,assets,settings)),{'signature-faisal','stamp'})
+        assets={'signature-ali':{},'signature':{},'signature-faisal':{},'stamp':{},'signature-dbl-saad':{}}
+        self.assertEqual(set(accounts.assets_for(user,assets,settings)),{'signature-faisal','stamp','signature-dbl-saad'})
     def test_07_legacy_snapshot_restores_to_empty_site(self):
         raw=self.admin.request('/api/accounts/rollback')[1]
         with tempfile.TemporaryDirectory() as tmp, patch.object(server,'DATA',Path(tmp)/'data'), patch.object(server,'TEMPLATES',Path(tmp)/'templates'):
